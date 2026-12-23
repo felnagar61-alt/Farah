@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مراجعة ECE131 Signals & Systems</title>
+
+  <!-- Fonts: Cairo & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX + Auto-render -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #271f54 0%, #373c9e 50%, #445bd1 100%);
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-bg-hover: rgba(255, 255, 255, 0.14);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --pill-grad: linear-gradient(90deg, #8b9cf5 0%, #7c8cf8 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+    }
+
+    .pill-btn {
+      background: var(--pill-grad);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 24px rgba(18, 16, 56, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(18, 16, 56, 0.38);
+      filter: brightness(1.06);
+    }
+
+    .pill-btn:active {
+      transform: translateY(0);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+    }
+
+    .glass-card-btn {
+      padding: 18px 24px;
+      width: 100%;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .glass-card-btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: rgba(255, 255, 255, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .opt-glass {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      transition: all 0.16s ease;
+    }
+
+    .opt-glass:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .opt-correct {
+      background: rgba(16, 185, 129, 0.28) !important;
+      border-color: #34d399 !important;
+      color: #ecfdf5 !important;
+    }
+
+    .opt-wrong {
+      background: rgba(244, 63, 94, 0.28) !important;
+      border-color: #fb7185 !important;
+      color: #fff1f2 !important;
+    }
+
+    .katex {
+      font-size: 1.04em;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+  </style>
+</head>
+<body class="px-4 py-8 sm:px-6 sm:py-12">
+
+  <!-- Toast Message Box (no alert/confirm) -->
+  <div id="toast" class="fixed top-4 left-1/2 z-50 hidden -translate-x-1/2 rounded-xl border border-white/30 bg-indigo-950/95 px-5 py-2.5 text-sm font-semibold text-white shadow-xl backdrop-blur"></div>
+
+  <!-- Main Centered Container -->
+  <main class="mx-auto w-full max-w-[760px]">
+
+    <!-- ===================== HOME VIEW ===================== -->
+    <section id="homeView" class="space-y-3.5">
+      <!-- Top Header -->
+      <header class="mb-6 flex items-center justify-end gap-3">
+        <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          مراجعة <span class="math-ltr inline-block font-sans">ECE131 Signals &amp; Systems</span>
+        </h1>
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-400/90 text-slate-950 shadow-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H6zm2 4h8v2H8V6zm0 4h8v2H8v-2zm0 4h5v2H8v-2z"/>
+          </svg>
+        </div>
+      </header>
+
+      <!-- Two Primary Pill Buttons -->
+      <button id="btnStartAll" type="button" class="pill-btn w-full rounded-2xl px-6 py-4 text-center text-base font-extrabold text-white sm:text-lg">
+        اختبر الكل مرة واحدة (190 سؤال)
+      </button>
+
+      <button id="btnOpenSets" type="button" class="pill-btn w-full rounded-2xl px-6 py-4 text-center text-sm font-extrabold text-white sm:text-base">
+        المجاميع: 6 مجاميع، كل واحدة من المنهج كله (التقدم بيتحفظ)
+      </button>
+
+      <!-- Stacked Section Cards -->
+      <div id="sectionList" class="space-y-3 pt-2"></div>
+
+      <!-- Footer Note -->
+      <p class="pt-5 text-center text-xs font-medium text-white/75 sm:text-sm">
+        190 سؤال بكل الأنواع + 4 أسئلة مقالية. التقدم بيتحفظ تلقائي عشان تكمل بعدين.
+      </p>
+    </section>
+
+    <!-- ===================== SETS VIEW ===================== -->
+    <section id="setsView" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <button id="btnBackFromSets" type="button" class="glass-card rounded-xl px-4 py-2 text-sm font-bold text-white hover:bg-white/15">
+          ← الرئيسية
+        </button>
+        <h2 class="text-xl font-extrabold sm:text-2xl">المجاميع (6 مجاميع شاملة)</h2>
+      </div>
+      <p class="text-sm text-white/80">
+        كل مجموعة متوازنة وموزعة من جميع أجزاء المنهج (Part A + Part B). التقدم بيتحفظ تلقائياً لكل مجموعة.
+      </p>
+      <div id="setsGrid" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================== QUIZ VIEW ===================== -->
+    <section id="quizView" class="hidden space-y-4">
+      <!-- Top Navigation Bar -->
+      <div class="glass-card p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button id="btnBackFromQuiz" type="button" class="rounded-xl border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold hover:bg-white/20 sm:text-sm">
+            ← الرئيسية
+          </button>
+          <h2 id="quizTitle" class="text-sm font-extrabold sm:text-base"></h2>
+          <div class="flex items-center gap-2">
+            <span id="quizCounter" class="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold">1 / 25</span>
+            <span id="quizScore" class="rounded-lg bg-emerald-400/20 px-2.5 py-1 text-xs font-bold text-emerald-200 border border-emerald-300/30">صح: 0 | غلط: 0</span>
+          </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/15">
+          <div id="quizProgressBar" class="h-full rounded-full bg-teal-300 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="glass-card p-5 sm:p-7">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span id="qBadge" class="rounded-lg bg-white/15 px-3 py-1 text-xs font-bold text-white/95">Part A #1</span>
+          <span id="qStatusBadge" class="hidden rounded-full px-3 py-1 text-xs font-extrabold"></span>
+        </div>
+
+        <p id="qText" class="math-ltr mb-6 text-base font-semibold leading-relaxed text-white sm:text-lg"></p>
+
+        <div id="qOptions" class="space-y-3"></div>
+
+        <!-- Instant Explanation Box -->
+        <div id="qFeedback" class="mt-5 hidden rounded-xl border p-4 text-sm leading-relaxed"></div>
+      </div>
+
+      <!-- Bottom Navigation Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button id="btnPrev" type="button" class="glass-card rounded-xl px-5 py-2.5 text-sm font-bold hover:bg-white/15 disabled:opacity-40">
+            السابق
+          </button>
+          <button id="btnNext" type="button" class="pill-btn rounded-xl px-6 py-2.5 text-sm font-extrabold text-white disabled:opacity-40">
+            التالي
+          </button>
+        </div>
+        <button id="btnResetSession" type="button" class="rounded-xl border border-rose-300/40 bg-rose-500/20 px-4 py-2.5 text-xs font-bold text-rose-100 hover:bg-rose-500/35 sm:text-sm">
+          إعادة البدء
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== WRITTEN VIEW (PART C) ===================== -->
+    <section id="writtenView" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <button id="btnBackFromWritten" type="button" class="glass-card rounded-xl px-4 py-2 text-sm font-bold text-white hover:bg-white/15">
+          ← الرئيسية
+        </button>
+        <h2 class="text-xl font-extrabold sm:text-2xl">Part C — الأسئلة المقالية</h2>
+      </div>
+      <div id="writtenContainer" class="space-y-3.5"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE QUESTION BANK DATA (Part A: 150 MCQ, Part B: 40 T/F, Part C: 4)
+    // =========================================================================
+    const PART_A_MCQ = [
+      { id: 1, q: "Discrete-time signals are defined:", opts: { a: "for every real value of t", b: "only at integer values of the index n", c: "only for positive values", d: "only for negative values" }, ans: "b", exp: "Discrete-time signals are indexed by integers $n$." },
+      { id: 2, q: "A continuous-time signal $x(t)$ is periodic with period $T_0 > 0$ if:", opts: { a: "$x(t+T_0)=-x(t)$", b: "$x(t+T_0)=x(t)$", c: "$x(t+T_0)=0$", d: "$x(t+T_0)=x(-t)$" }, ans: "b", exp: "Periodicity requires $x(t+T_0)=x(t)$ for all $t$." },
+      { id: 3, q: "An odd signal satisfies:", opts: { a: "$x(-t)=x(t)$", b: "$x(-t)=-x(t)$", c: "$x(-t)=1$", d: "$x(-t)=x(t)/2$" }, ans: "b", exp: "Odd symmetry is $x(-t)=-x(t)$." },
+      { id: 4, q: "The energy of a continuous-time signal is:", opts: { a: "$\\int_{-\\infty}^{\\infty}x(t)\\,dt$", b: "$\\int_{-\\infty}^{\\infty}|x(t)|^2\\,dt$", c: "$\\lim_{T\\to\\infty}\\frac{1}{2T}\\int_{-T}^{T}|x(t)|^2\\,dt$", d: "$\\sum_{n=-\\infty}^{\\infty}|x[n]|^2$" }, ans: "b", exp: "CT signal energy is $E = \\int_{-\\infty}^{\\infty}|x(t)|^2\\,dt$." },
+      { id: 5, q: "A signal is an energy signal if:", opts: { a: "$E=0$", b: "$0<E<\\infty$", c: "$E=\\infty$", d: "$E<0$" }, ans: "b", exp: "Finite, strictly positive energy ($0<E<\\infty$) with $P=0$." },
+      { id: 6, q: "The unit impulse $\\delta(t)$ satisfies:", opts: { a: "$\\delta(t)=1$ for all $t$", b: "$\\delta(t)=0$ for $t\\neq 0$ and $\\int_{-\\infty}^{\\infty}\\delta(t)\\,dt=1$", c: "$\\delta(t)=u(t)$", d: "$\\delta(t)=t$" }, ans: "b", exp: "Unit impulse has unit area and is zero except at $t=0$." },
+      { id: 7, q: "The sifting property of the impulse states:", opts: { a: "$\\int_{-\\infty}^{\\infty}x(t)\\delta(t-t_0)\\,dt=x(t_0)$", b: "$\\int_{-\\infty}^{\\infty}x(t)\\delta(t-t_0)\\,dt=0$", c: "$\\int_{-\\infty}^{\\infty}x(t)\\delta(t-t_0)\\,dt=1$", d: "$\\int_{-\\infty}^{\\infty}x(t)\\delta(t-t_0)\\,dt=x(0)$" }, ans: "a", exp: "Multiplying by $\\delta(t-t_0)$ and integrating samples $x(t)$ at $t_0$." },
+      { id: 8, q: "The derivative of the unit step $u(t)$ is:", opts: { a: "$r(t)$", b: "$\\delta(t)$", c: "$1$", d: "$0$" }, ans: "b", exp: "$\\frac{d}{dt}u(t) = \\delta(t)$." },
+      { id: 9, q: "Time shifting $x(t-t_0)$ with $t_0>0$ results in:", opts: { a: "a left shift (advance)", b: "a right shift (delay)", c: "time reversal", d: "amplitude scaling" }, ans: "b", exp: "Replacing $t$ by $t-t_0$ ($t_0>0$) delays (shifts right) the signal." },
+      { id: 10, q: "For $y(t)=x(at)$ with $|a|>1$, the signal is:", opts: { a: "expanded", b: "compressed", c: "unchanged", d: "inverted" }, ans: "b", exp: "$|a|>1$ compresses the signal in time by factor $|a|$." },
+      { id: 11, q: "A signal is a power signal if:", opts: { a: "$P=0$", b: "$0<P<\\infty$", c: "$P=\\infty$", d: "$P<0$" }, ans: "b", exp: "Power signals have finite positive average power ($0<P<\\infty$)." },
+      { id: 12, q: "The average power of $x(t)=A\\cos(\\omega_0 t + \\phi)$ is:", opts: { a: "$A^2$", b: "$A^2/2$", c: "$A/2$", d: "$2A^2$" }, ans: "b", exp: "Cosine average power is $A^2/2$." },
+      { id: 13, q: "Classify $x(t)=e^{-2t}u(t)$ with respect to periodic/aperiodic:", opts: { a: "Even", b: "Aperiodic", c: "Both periodic and aperiodic", d: "Neither periodic nor aperiodic" }, ans: "b", exp: "Decaying exponential is aperiodic." },
+      { id: 14, q: "Classify $x(t)=e^{-2t}u(t)$ with respect to even/odd:", opts: { a: "Even", b: "Odd", c: "Neither even nor odd", d: "Both even and odd" }, ans: "c", exp: "Zero for $t<0$ and decaying for $t>0$, so neither even nor odd." },
+      { id: 15, q: "Classify $x(t)=e^{-2t}u(t)$ with respect to energy/power:", opts: { a: "Energy signal", b: "Power signal", c: "Both energy and power signal", d: "Neither energy nor power signal" }, ans: "a", exp: "$E = \\int_0^\\infty e^{-4t}\\,dt = 1/4 < \\infty$, so it is an energy signal." },
+      { id: 16, q: "Find the even component $x_e(t)$ of $x(t)=e^{-2t}u(t)$:", opts: { a: "$\\frac{1}{2}[e^{-2t}u(t)+e^{2t}u(-t)]$", b: "$\\frac{1}{2}[e^{-2t}u(t)-e^{2t}u(-t)]$", c: "$e^{-2t}u(t)+e^{2t}u(-t)$", d: "$e^{-2t}u(t)-e^{2t}u(-t)$" }, ans: "a", exp: "$x_e(t) = \\frac{1}{2}[x(t)+x(-t)]$." },
+      { id: 17, q: "The energy of $x(t)=e^{-at}u(t)$, $a>0$, is:", opts: { a: "$\\frac{1}{a}$", b: "$\\frac{1}{2a}$", c: "$\\frac{1}{4a}$", d: "$\\frac{2}{a}$" }, ans: "b", exp: "$\\int_0^\\infty e^{-2at}\\,dt = \\frac{1}{2a}$." },
+      { id: 18, q: "Evaluate $\\int_{-\\infty}^{\\infty} e^{-2t}u(t)\\delta(t-1)\\,dt$:", opts: { a: "$e^{-2}$", b: "$e^{2}$", c: "$0$", d: "$1$" }, ans: "a", exp: "Sifting at $t=1$ gives $e^{-2}u(1)=e^{-2}$." },
+      { id: 19, q: "The derivative of $x(t)=r(t)-r(t-2)$ is:", opts: { a: "$u(t)-u(t-2)$", b: "$u(t)+u(t-2)$", c: "$\\delta(t)-\\delta(t-2)$", d: "$r(t)-r(t-2)$" }, ans: "a", exp: "Derivative of ramp $r(t)$ is unit step $u(t)$." },
+      { id: 20, q: "Determine if $x[n]=\\cos(2n)$ is periodic:", opts: { a: "Periodic with fundamental period $2\\pi$", b: "Periodic with fundamental period $\\pi$", c: "Periodic with fundamental period $2$", d: "Not periodic" }, ans: "d", exp: "$\\omega_0/(2\\pi) = 2/(2\\pi) = 1/\\pi$ is irrational, so not periodic." },
+      { id: 21, q: "The average power of $x(t)=3\\cos(4\\pi t + \\pi/4)$ is:", opts: { a: "$9$", b: "$9/2$", c: "$3/2$", d: "$3$" }, ans: "b", exp: "$P = A^2/2 = 3^2/2 = 9/2$." },
+      { id: 22, q: "Evaluate $\\int_{-\\infty}^{\\infty}\\sin(t)\\delta(t-\\pi/2)\\,dt$:", opts: { a: "$0$", b: "$1$", c: "$-1$", d: "$\\pi/2$" }, ans: "b", exp: "$\\sin(\\pi/2)=1$." },
+      { id: 23, q: "Determine if $x[n]=\\cos(3\\pi n/4)$ is periodic. If yes, find its fundamental period:", opts: { a: "Not periodic", b: "Periodic with fundamental period $4$", c: "Periodic with fundamental period $8$", d: "Periodic with fundamental period $8/3$" }, ans: "c", exp: "$N = m \\frac{2\\pi}{\\omega_0} = m \\frac{8}{3} \\Rightarrow m=3, N=8$." },
+      { id: 24, q: "Given a triangular pulse $x(t)$ with support $[-1,1]$ and peak 1 at $t=0$, $y(t)=x(-2t+1)$ results in:", opts: { a: "A compressed, reversed triangle centered at $t=1/2$ with support $[0,1]$", b: "An expanded, reversed triangle centered at $t=1/2$ with support $[-2,2]$", c: "A compressed triangle centered at $t=-1/2$ with support $[-1,0]$", d: "An expanded triangle centered at $t=1$ with support $[0,2]$" }, ans: "a", exp: "$-1 \\le -2t+1 \\le 1 \\Rightarrow 0 \\le t \\le 1$, center at $t=1/2$." },
+      { id: 25, q: "Given $x(t)=u(t+1)-u(t-1)$, $y(t)=x(3t+2)$ results in:", opts: { a: "A rectangular pulse from $-1$ to $-1/3$", b: "A rectangular pulse from $-1/3$ to $1/3$", c: "A rectangular pulse from $1/3$ to $1$", d: "A rectangular pulse from $-1$ to $1$" }, ans: "a", exp: "$-1 < 3t+2 < 1 \\Rightarrow -1 < t < -1/3$." },
+      { id: 26, q: "A static (memoryless) system has output that depends on:", opts: { a: "Past inputs only", b: "Future inputs only", c: "Input at the same time only", d: "All past and future inputs" }, ans: "c", exp: "Memoryless systems depend only on the current instant." },
+      { id: 27, q: "Which of the following is a static system?", opts: { a: "$y(t)=x(t-1)$", b: "$y(t)=2x(t)$", c: "$y(t)=\\int_{-\\infty}^{t}x(\\tau)\\,d\\tau$", d: "$y(t)=\\frac{dx(t)}{dt}$" }, ans: "b", exp: "$y(t)=2x(t)$ uses only current input." },
+      { id: 28, q: "Which of the following is a dynamic system?", opts: { a: "$y(t)=2x(t)$", b: "$y(t)=x^2(t)$", c: "$y(t)=x(t-1)$", d: "$y(t)=x(t)+3$" }, ans: "c", exp: "Delay $x(t-1)$ requires memory." },
+      { id: 29, q: "A causal system has output that depends on:", opts: { a: "Present and past inputs only", b: "Future inputs only", c: "Present and future inputs", d: "All inputs" }, ans: "a", exp: "Causality forbids dependence on future inputs." },
+      { id: 30, q: "Which of the following is a non-causal system?", opts: { a: "$y(t)=x(t-1)$", b: "$y(t)=x(t+1)$", c: "$y(t)=2x(t)$", d: "$y(t)=x^2(t)$" }, ans: "b", exp: "$x(t+1)$ is a future input." },
+      { id: 31, q: "Memoryless systems are always:", opts: { a: "Non-causal", b: "Causal", c: "Unstable", d: "Time-variant" }, ans: "b", exp: "Depending only on present input satisfies causality." },
+      { id: 32, q: "A linear system satisfies:", opts: { a: "Superposition principle", b: "Only additivity", c: "Only homogeneity", d: "Neither additivity nor homogeneity" }, ans: "a", exp: "Linearity = additivity + homogeneity (superposition)." },
+      { id: 33, q: "A time-invariant system satisfies:", opts: { a: "A time shift in input results in identical time shift in output", b: "The output is always constant", c: "The input is always constant", d: "The system parameters change with time" }, ans: "a", exp: "Shift-invariance property." },
+      { id: 34, q: "A system is BIBO stable if:", opts: { a: "Every bounded input produces a bounded output", b: "Every input produces an unbounded output", c: "The output is always zero", d: "The input is always zero" }, ans: "a", exp: "Bounded-Input Bounded-Output definition." },
+      { id: 35, q: "A system is invertible if:", opts: { a: "Distinct inputs produce distinct outputs", b: "Distinct inputs produce the same output", c: "The output is always zero", d: "The input is always zero" }, ans: "a", exp: "One-to-one mapping allows unique input recovery." },
+      { id: 36, q: "In a parallel connection of systems, the overall output is:", opts: { a: "$y=T_1\\{x\\}+T_2\\{x\\}$", b: "$y=T_1\\{x\\}\\cdot T_2\\{x\\}$", c: "$y=T_1\\{T_2\\{x\\}\\}$", d: "$y=T_1\\{x\\}-T_2\\{x\\}$" }, ans: "a", exp: "Parallel outputs add together." },
+      { id: 37, q: "In a feedback connection, negative feedback is:", opts: { a: "$e=x-y_{fb}$", b: "$e=x+y_{fb}$", c: "$e=x\\cdot y_{fb}$", d: "$e=x/y_{fb}$" }, ans: "a", exp: "Error subtracts feedback signal." },
+      { id: 38, q: "The block diagram operation for a delay is:", opts: { a: "$y(t)=x(t-T)$", b: "$y(t)=x(t)+T$", c: "$y(t)=x(t)\\cdot T$", d: "$y(t)=x(t)/T$" }, ans: "a", exp: "Delay shifts time argument by $-T$." },
+      { id: 39, q: "The block diagram operation for an integrator is:", opts: { a: "$y(t)=\\int x(t)\\,dt$", b: "$y(t)=\\frac{dx(t)}{dt}$", c: "$y(t)=x(t)+x(t-1)$", d: "$y(t)=x(t)\\cdot x(t-1)$" }, ans: "a", exp: "Integrator computes running integral." },
+      { id: 40, q: "Which of the following is a linear system?", opts: { a: "$y(t)=x^2(t)$", b: "$y(t)=\\cos(x(t))$", c: "$y(t)=3x(t)$", d: "$y(t)=|x(t)|$" }, ans: "c", exp: "Scaling by constant 3 is linear." },
+      { id: 41, q: "Which of the following is a time-variant system?", opts: { a: "$y(t)=x(t-1)$", b: "$y(t)=tx(t)$", c: "$y(t)=2x(t)$", d: "$y(t)=x^2(t)$" }, ans: "b", exp: "Explicit $t$ multiplier makes it time-variant." },
+      { id: 42, q: "Which of the following is a non-invertible system?", opts: { a: "$y(t)=2x(t)$", b: "$y(t)=x(t-1)$", c: "$y(t)=x^2(t)$", d: "$y(t)=\\int x(t)\\,dt$" }, ans: "c", exp: "$x(t)$ and $-x(t)$ produce the same $x^2(t)$." },
+      { id: 43, q: "Classify the linearity of $y(t)=3x(t)+2$:", opts: { a: "Linear", b: "Non-linear", c: "Cannot be determined", d: "Partially linear" }, ans: "b", exp: "Zero-input response is $2 \\neq 0$ (affine, not linear)." },
+      { id: 44, q: "Test whether $y[n]=x[2n]$ is linear:", opts: { a: "Linear", b: "Non-linear", c: "Cannot be determined", d: "Partially linear" }, ans: "a", exp: "Time compression is linear." },
+      { id: 45, q: "Test whether $y[n]=x[n]\\cdot x[n-1]$ is linear:", opts: { a: "Linear", b: "Non-linear", c: "Cannot be determined", d: "Partially linear" }, ans: "b", exp: "Product of signals violates homogeneity/additivity." },
+      { id: 46, q: "Test whether $y(t)=x(2t)$ is time-invariant:", opts: { a: "Time-invariant", b: "Time-variant", c: "Cannot be determined", d: "Partially time-invariant" }, ans: "b", exp: "Shifting input by $t_0$ gives $x(2t-t_0)$, whereas shifting output gives $x(2(t-t_0))$." },
+      { id: 47, q: "Test whether $y(t)=x(t)\\cos(\\omega_0 t)$ is time-invariant:", opts: { a: "Time-invariant", b: "Time-variant", c: "Cannot be determined", d: "Partially time-invariant" }, ans: "b", exp: "Modulation by $\\cos(\\omega_0 t)$ is time-variant." },
+      { id: 48, q: "Classify the time-invariance of $y[n]=x[2n]$:", opts: { a: "Time-invariant", b: "Time-variant", c: "Cannot be determined", d: "Partially time-invariant" }, ans: "b", exp: "Decimation by 2 is time-variant." },
+      { id: 49, q: "Which of the following is a time-invariant system?", opts: { a: "$y(t)=tx(t)$", b: "$y(t)=x(2t)$", c: "$y(t)=x(t-1)$", d: "$y(t)=x(t)\\cos(\\omega_0 t)$" }, ans: "c", exp: "Pure delay is LTI." },
+      { id: 50, q: "Test whether $y(t)=tx(t)$ is BIBO stable:", opts: { a: "Stable", b: "Unstable", c: "Cannot be determined", d: "Marginally stable" }, ans: "b", exp: "For $x(t)=1$, $y(t)=t$ is unbounded." },
+      { id: 51, q: "Test whether $y(t)=e^{-t}u(t)*x(t)$ is BIBO stable:", opts: { a: "Stable", b: "Unstable", c: "Cannot be determined", d: "Marginally stable" }, ans: "a", exp: "$\\int_0^\\infty e^{-t}\\,dt = 1 < \\infty$." },
+      { id: 52, q: "Determine whether $y[n]=x[-n]$ is causal:", opts: { a: "Causal", b: "Non-causal", c: "Cannot be determined", d: "Partially causal" }, ans: "b", exp: "At $n=-1$, $y[-1]=x[1]$ uses future input." },
+      { id: 53, q: "Test whether $y(t)=\\int_{-\\infty}^{t}x(\\tau)\\,d\\tau$ is causal:", opts: { a: "Causal", b: "Non-causal", c: "Cannot be determined", d: "Partially causal" }, ans: "a", exp: "Integral runs up to $t$ only." },
+      { id: 54, q: "Test whether $y(t)=x^2(t)$ is invertible:", opts: { a: "Invertible", b: "Non-invertible", c: "Cannot be determined", d: "Partially invertible" }, ans: "b", exp: "Sign of $x(t)$ is lost." },
+      { id: 55, q: "Find the impulse response of $y(t)=\\int_{-\\infty}^{t}x(\\tau)\\,d\\tau$:", opts: { a: "$h(t)=\\delta(t)$", b: "$h(t)=u(t)$", c: "$h(t)=e^{-t}u(t)$", d: "$h(t)=tu(t)$" }, ans: "b", exp: "$\\int_{-\\infty}^t \\delta(\\tau)\\,d\\tau = u(t)$." },
+      { id: 56, q: "Find the inverse of $y(t)=\\int_{-\\infty}^{t}x(\\tau)\\,d\\tau$, if it exists:", opts: { a: "$x(t)=\\frac{dy(t)}{dt}$ (if $y(-\\infty)=0$)", b: "$x(t)=y(t)/2$", c: "No inverse exists", d: "$x(t)=y(t+1)$" }, ans: "a", exp: "Differentiator inverts the integrator under zero initial rest." },
+      { id: 57, q: "Test whether $y[n]=\\sum_{k=0}^{n}x[k]$ is time-invariant:", opts: { a: "Time-invariant", b: "Time-variant", c: "Cannot be determined", d: "Partially time-invariant" }, ans: "b", exp: "Fixed lower limit $k=0$ breaks shift-invariance." },
+      { id: 58, q: "Classify $y[n]=x[n]+x[n-1]$:", opts: { a: "Dynamic, causal, linear, time-invariant, stable, invertible", b: "Static, causal, linear, time-invariant, stable, invertible", c: "Dynamic, non-causal, linear, time-invariant, stable, invertible", d: "Dynamic, causal, non-linear, time-variant, unstable, non-invertible" }, ans: "a", exp: "FIR filter with $h[n]=\\delta[n]+\\delta[n-1]$." },
+      { id: 59, q: "Classify $y[n]=x[n]-0.5y[n-1]$:", opts: { a: "Dynamic, causal, linear, time-invariant, stable, invertible", b: "Static, causal, linear, time-invariant, stable, invertible", c: "Dynamic, non-causal, linear, time-variant, unstable, non-invertible", d: "Dynamic, causal, non-linear, time-invariant, unstable, non-invertible" }, ans: "a", exp: "Pole at $0.5$ inside unit circle $\\Rightarrow$ causal, LTI, stable, invertible." },
+      { id: 60, q: "Classify $y(t)=x(t)\\cos(\\omega_0 t)$:", opts: { a: "Static, causal, linear, time-invariant, stable", b: "Static, causal, linear, time-variant, stable", c: "Dynamic, causal, linear, time-variant, stable", d: "Static, non-causal, non-linear, time-variant, unstable" }, ans: "b", exp: "Memoryless, causal, linear, time-variant, bounded since $|\\cos| \\le 1$." },
+      { id: 61, q: "A system is Linear Time-Invariant (LTI) if it satisfies:", opts: { a: "Only linearity", b: "Only time-invariance", c: "Both linearity and time-invariance", d: "Neither linearity nor time-invariance" }, ans: "c", exp: "LTI requires both linearity and time-invariance." },
+      { id: 62, q: "The impulse response of a continuous-time LTI system is denoted as:", opts: { a: "$x(t)$", b: "$y(t)$", c: "$h(t)$", d: "$\\delta(t)$" }, ans: "c", exp: "Standard notation is $h(t)$." },
+      { id: 63, q: "For a CT LTI system, the output $y(t)$ for input $x(t)$ is given by:", opts: { a: "$y(t)=x(t)+h(t)$", b: "$y(t)=x(t)\\cdot h(t)$", c: "$y(t)=x(t)*h(t)$", d: "$y(t)=x(t)/h(t)$" }, ans: "c", exp: "Convolution integral/operator." },
+      { id: 64, q: "The convolution integral for continuous-time systems is:", opts: { a: "$\\int_{-\\infty}^{\\infty}x(\\tau)h(t+\\tau)\\,d\\tau$", b: "$\\int_{-\\infty}^{\\infty}x(\\tau)h(t-\\tau)\\,d\\tau$", c: "$\\int_{-\\infty}^{\\infty}x(\\tau)h(\\tau-t)\\,d\\tau$", d: "$\\int_{-\\infty}^{\\infty}x(t)h(\\tau)\\,d\\tau$" }, ans: "b", exp: "$y(t) = \\int_{-\\infty}^{\\infty}x(\\tau)h(t-\\tau)\\,d\\tau$." },
+      { id: 65, q: "The convolution sum for discrete-time systems is:", opts: { a: "$\\sum_{k=-\\infty}^{\\infty}x[k]h[n+k]$", b: "$\\sum_{k=-\\infty}^{\\infty}x[k]h[n-k]$", c: "$\\sum_{k=-\\infty}^{\\infty}x[k]h[k-n]$", d: "$\\sum_{k=-\\infty}^{\\infty}x[n]h[k]$" }, ans: "b", exp: "$y[n] = \\sum_{k=-\\infty}^{\\infty}x[k]h[n-k]$." },
+      { id: 66, q: "Causality condition for a CT LTI system is:", opts: { a: "$h(t)=0$ for $t>0$", b: "$h(t)=0$ for $t<0$", c: "$h(t)=1$ for $t<0$", d: "$h(t)=\\infty$ for $t<0$" }, ans: "b", exp: "Impulse response vanishes for negative time." },
+      { id: 67, q: "BIBO stability condition for a CT LTI system is:", opts: { a: "$\\int_{-\\infty}^{\\infty}|h(t)|\\,dt < \\infty$", b: "$\\int_{-\\infty}^{\\infty}|h(t)|\\,dt = \\infty$", c: "$\\int_{-\\infty}^{\\infty}h(t)\\,dt < \\infty$", d: "$\\int_{-\\infty}^{\\infty}h(t)\\,dt = 0$" }, ans: "a", exp: "Absolute integrability of $h(t)$." },
+      { id: 68, q: "BIBO stability condition for a DT LTI system is:", opts: { a: "$\\sum_{n=-\\infty}^{\\infty}|h[n]| < \\infty$", b: "$\\sum_{n=-\\infty}^{\\infty}|h[n]| = \\infty$", c: "$\\sum_{n=-\\infty}^{\\infty}h[n] < \\infty$", d: "$\\sum_{n=-\\infty}^{\\infty}h[n] = 0$" }, ans: "a", exp: "Absolute summability of $h[n]$." },
+      { id: 69, q: "Convolution is commutative, meaning:", opts: { a: "$x*h = h*x$", b: "$x*h = -h*x$", c: "$x*h = 1/(h*x)$", d: "$x*h = h+x$" }, ans: "a", exp: "Commutative property of convolution." },
+      { id: 70, q: "$x(t)*\\delta(t-t_0)$ equals:", opts: { a: "$x(t)$", b: "$x(t-t_0)$", c: "$x(t+t_0)$", d: "$\\delta(t)$" }, ans: "b", exp: "Convolving with shifted impulse delays by $t_0$." },
+      { id: 71, q: "$x[n]*\\delta[n-n_0]$ equals:", opts: { a: "$x[n]$", b: "$x[n-n_0]$", c: "$x[n+n_0]$", d: "$\\delta[n]$" }, ans: "b", exp: "Convolving with shifted discrete impulse delays by $n_0$." },
+      { id: 72, q: "If $x$ has length $N_1$ and $h$ has length $N_2$, then $y=x*h$ has length:", opts: { a: "$N_1+N_2$", b: "$N_1+N_2-1$", c: "$N_1\\cdot N_2$", d: "$\\max(N_1,N_2)$" }, ans: "b", exp: "Length is $N_1+N_2-1$." },
+      { id: 73, q: "If $x$ has support $[a,b]$ and $h$ has support $[c,d]$, then $y=x*h$ has support:", opts: { a: "$[a+c,b+d]$", b: "$[a-c,b-d]$", c: "$[ac,bd]$", d: "$[a,b]$" }, ans: "a", exp: "Supports add: $[a+c,b+d]$." },
+      { id: 74, q: "For series (cascade) connection of two LTI systems, overall impulse response is:", opts: { a: "$h=h_1+h_2$", b: "$h=h_1*h_2$", c: "$h=h_1-h_2$", d: "$h=h_1/h_2$" }, ans: "b", exp: "Cascade conserves convolution." },
+      { id: 75, q: "The derivative property of convolution states:", opts: { a: "$\\frac{d}{dt}[x*h] = \\frac{dx}{dt}*h = x*\\frac{dh}{dt}$", b: "$\\frac{d}{dt}[x*h] = \\frac{dx}{dt}+\\frac{dh}{dt}$", c: "$\\frac{d}{dt}[x*h] = \\frac{dx}{dt}\\cdot\\frac{dh}{dt}$", d: "$\\frac{d}{dt}[x*h] = \\frac{dx}{dt}-\\frac{dh}{dt}$" }, ans: "a", exp: "Derivative moves onto either factor." },
+      { id: 76, q: "Compute $y(t)=x(t)*h(t)$ for $x(t)=u(t)$ and $h(t)=e^{-at}u(t)$, $a>0$:", opts: { a: "$y(t)=\\frac{1-e^{-at}}{a}u(t)$", b: "$y(t)=\\frac{1+e^{-at}}{a}u(t)$", c: "$y(t)=\\frac{e^{-at}-1}{a}u(t)$", d: "$y(t)=\\frac{1-e^{at}}{a}u(t)$" }, ans: "a", exp: "$\\int_0^t e^{-a\\tau}\\,d\\tau = \\frac{1-e^{-at}}{a}u(t)$." },
+      { id: 77, q: "Compute $y[n]=x[n]*h[n]$ for $x[n]=u[n]$ and $h[n]=a^n u[n]$, $|a|<1$:", opts: { a: "$y[n]=\\frac{1-a^{n+1}}{1-a}u[n]$", b: "$y[n]=\\frac{1+a^{n+1}}{1+a}u[n]$", c: "$y[n]=\\frac{a^{n+1}-1}{a-1}u[n]$", d: "$y[n]=\\frac{1-a^n}{1-a}u[n]$" }, ans: "a", exp: "Geometric sum from $k=0$ to $n$." },
+      { id: 78, q: "Compute $y[n]=x[n]*h[n]$ for $x[n]=\\{1,2,3\\}$ and $h[n]=\\{1,-1\\}$:", opts: { a: "$y[n]=\\{1,1,1,-3\\}$", b: "$y[n]=\\{1,2,3,-3\\}$", c: "$y[n]=\\{1,1,-1,3\\}$", d: "$y[n]=\\{1,3,3,-3\\}$" }, ans: "a", exp: "First difference: $1, 2-1=1, 3-2=1, -3$." },
+      { id: 79, q: "Find $y(t)=x(t)*h(t)$ for $x(t)=e^{-t}u(t)$ and $h(t)=\\delta(t-2)$:", opts: { a: "$y(t)=e^{-(t-2)}u(t-2)$", b: "$y(t)=e^{-(t+2)}u(t+2)$", c: "$y(t)=e^{-t}u(t-2)$", d: "$y(t)=e^{-t}u(t)$" }, ans: "a", exp: "Shift $x(t)$ by 2." },
+      { id: 80, q: "Find $y[n]=x[n]*h[n]$ for $x[n]=a^n u[n]$ and $h[n]=\\delta[n-3]$:", opts: { a: "$y[n]=a^{n-3}u[n-3]$", b: "$y[n]=a^{n+3}u[n+3]$", c: "$y[n]=a^n u[n-3]$", d: "$y[n]=a^n u[n]$" }, ans: "a", exp: "Shift $x[n]$ by 3." },
+      { id: 81, q: "Determine if $h(t)=e^{-2t}u(t)$ is causal and BIBO stable:", opts: { a: "Causal and BIBO stable", b: "Causal but NOT BIBO stable", c: "NOT causal but BIBO stable", d: "NOT causal and NOT BIBO stable" }, ans: "a", exp: "Right-sided and $\\int_0^\\infty e^{-2t}\\,dt = 0.5 < \\infty$." },
+      { id: 82, q: "Determine if $h[n]=2^n u[n]$ is causal and BIBO stable:", opts: { a: "Causal but NOT BIBO stable", b: "Causal and BIBO stable", c: "NOT causal but BIBO stable", d: "NOT causal and NOT BIBO stable" }, ans: "a", exp: "Causal, but $\\sum 2^n$ diverges." },
+      { id: 83, q: "Compute $y[n]=x[n]*h[n]$ for $x[n]=\\{1,-2,1\\}$ and $h[n]=\\{1,1\\}$:", opts: { a: "$y[n]=\\{1,-1,-1,1\\}$", b: "$y[n]=\\{1,2,1,1\\}$", c: "$y[n]=\\{1,-1,1,-1\\}$", d: "$y[n]=\\{1,1,-1,-1\\}$" }, ans: "a", exp: "$1, -2+1=-1, 1-2=-1, 1$." },
+      { id: 84, q: "Determine if $h(t)=e^{2t}u(-t)$ is causal and BIBO stable:", opts: { a: "NOT causal but BIBO stable", b: "Causal and BIBO stable", c: "Causal but NOT BIBO stable", d: "NOT causal and NOT BIBO stable" }, ans: "a", exp: "Left-sided (non-causal), $\\int_{-\\infty}^0 e^{2t}\\,dt = 0.5 < \\infty$." },
+      { id: 85, q: "Cascade of $h_1(t)=\\delta(t-1)$ and $h_2(t)=e^{-t}u(t)$:", opts: { a: "$h(t)=e^{-(t-1)}u(t-1)$", b: "$h(t)=e^{-(t+1)}u(t+1)$", c: "$h(t)=e^{-t}u(t-1)$", d: "$h(t)=e^{-t}u(t)$" }, ans: "a", exp: "$h_1*h_2$ delays $h_2$ by 1." },
+      { id: 86, q: "Parallel of $h_1[n]=\\delta[n]$ and $h_2[n]=\\delta[n-1]$:", opts: { a: "$h[n]=\\delta[n]+\\delta[n-1]$", b: "$h[n]=\\delta[n]*\\delta[n-1]$", c: "$h[n]=\\delta[n]-\\delta[n-1]$", d: "$h[n]=\\delta[n-1]$" }, ans: "a", exp: "Parallel adds impulse responses." },
+      { id: 87, q: "Compute $y[n]=x[n]*h[n]$ for $x[n]=u[n]-u[n-3]$ and $h[n]=u[n]-u[n-2]$:", opts: { a: "$y[n]=\\{1,2,2,1\\}$", b: "$y[n]=\\{1,1,1,1\\}$", c: "$y[n]=\\{1,2,3,1\\}$", d: "$y[n]=\\{1,2,2,2\\}$" }, ans: "a", exp: "$\\{1,1,1\\}*\\{1,1\\} = \\{1,2,2,1\\}$." },
+      { id: 88, q: "Compute $y(t)=e^{-2t}u(t) * e^{-3t}u(t)$:", opts: { a: "$y(t)=(e^{-2t}-e^{-3t})u(t)$", b: "$y(t)=(e^{-3t}-e^{-2t})u(t)$", c: "$y(t)=(e^{-2t}+e^{-3t})u(t)$", d: "$y(t)=e^{-5t}u(t)$" }, ans: "a", exp: "$\\frac{1}{s+2}\\cdot\\frac{1}{s+3} = \\frac{1}{s+2}-\\frac{1}{s+3}$." },
+      { id: 89, q: "Compute $y[n]=(0.5)^n u[n] * (0.3)^n u[n]$:", opts: { a: "$y[n]=\\frac{(0.5)^{n+1}-(0.3)^{n+1}}{0.5-0.3}u[n]$", b: "$y[n]=\\frac{(0.5)^n-(0.3)^n}{0.5-0.3}u[n]$", c: "$y[n]=\\frac{(0.5)^{n+1}+(0.3)^{n+1}}{0.5+0.3}u[n]$", d: "$y[n]=(0.8)^n u[n]$" }, ans: "a", exp: "Partial fractions in $z$-domain gives $\\frac{a^{n+1}-b^{n+1}}{a-b}u[n]$." },
+      { id: 90, q: "Compute $y(t)=[u(t)-u(t-2)] * [u(t)-u(t-1)]$:", opts: { a: "A trapezoidal pulse with support $[0,3]$", b: "A rectangular pulse with support $[0,3]$", c: "A triangular pulse with support $[0,3]$", d: "A sinc function" }, ans: "a", exp: "Unequal widths (2 and 1) yield a trapezoid on $[0,3]$." },
+      { id: 91, q: "The magnitude spectrum of a periodic signal is:", opts: { a: "An odd function of $k$", b: "An even function of $k$", c: "Neither even nor odd", d: "Always constant" }, ans: "b", exp: "For real signals, $|X_k|=|X_{-k}|$." },
+      { id: 92, q: "Parseval's theorem for periodic signals states that average power equals:", opts: { a: "$\\sum_{k=-\\infty}^{\\infty}|X_k|$", b: "$\\sum_{k=-\\infty}^{\\infty}|X_k|^2$", c: "$\\sum_{k=-\\infty}^{\\infty}X_k$", d: "$\\sum_{k=-\\infty}^{\\infty}k|X_k|^2$" }, ans: "b", exp: "$P = \\sum_{k=-\\infty}^{\\infty}|X_k|^2$." },
+      { id: 93, q: "For a square wave with half-wave symmetry, Fourier series contains:", opts: { a: "Only even harmonics", b: "Only odd harmonics", c: "All harmonics", d: "Only the DC component" }, ans: "b", exp: "Half-wave symmetry cancels even harmonics." },
+      { id: 94, q: "The Fourier transform of an impulse $\\delta(t)$ is:", opts: { a: "$2\\pi\\delta(\\omega)$", b: "$1$", c: "$1/(j\\omega)$", d: "$\\pi\\delta(\\omega)+1/(j\\omega)$" }, ans: "b", exp: "$\\mathcal{F}\\{\\delta(t)\\}=1$." },
+      { id: 95, q: "The Fourier transform of the unit step $u(t)$ is:", opts: { a: "$1$", b: "$1/(j\\omega)$", c: "$\\pi\\delta(\\omega)+1/(j\\omega)$", d: "$2\\pi\\delta(\\omega)$" }, ans: "c", exp: "$\\mathcal{F}\\{u(t)\\}=\\pi\\delta(\\omega)+\\frac{1}{j\\omega}$." },
+      { id: 96, q: "The Fourier transform of $e^{-at}u(t)$ for $a>0$ is:", opts: { a: "$\\frac{1}{a-j\\omega}$", b: "$\\frac{1}{a+j\\omega}$", c: "$\\frac{a}{a+j\\omega}$", d: "$\\frac{j\\omega}{a+j\\omega}$" }, ans: "b", exp: "$\\int_0^\\infty e^{-(a+j\\omega)t}\\,dt = \\frac{1}{a+j\\omega}$." },
+      { id: 97, q: "The Fourier transform of a rectangular pulse $\\text{rect}(t/\\tau)$ is:", opts: { a: "A rectangular function", b: "A sinc function", c: "An impulse", d: "A step function" }, ans: "b", exp: "Rectangular pulse transforms to a $\\text{sinc}$ function." },
+      { id: 98, q: "If $x(t)\\leftrightarrow X(j\\omega)$, then $x(t-t_0)\\leftrightarrow$:", opts: { a: "$X(j\\omega)e^{j\\omega t_0}$", b: "$X(j\\omega)e^{-j\\omega t_0}$", c: "$X(j(\\omega-t_0))$", d: "$X(j\\omega)+t_0$" }, ans: "b", exp: "Time-shift property." },
+      { id: 99, q: "Convolution property of CTFT states $x(t)*h(t)\\leftrightarrow$:", opts: { a: "$X(j\\omega)+H(j\\omega)$", b: "$X(j\\omega)H(j\\omega)$", c: "$X(j\\omega)*H(j\\omega)$", d: "$\\frac{1}{2\\pi}X(j\\omega)H(j\\omega)$" }, ans: "b", exp: "Convolution in time becomes multiplication in frequency." },
+      { id: 100, q: "The frequency response of an LTI system with impulse response $h(t)$ is:", opts: { a: "$\\int_{-\\infty}^{\\infty}h(t)e^{j\\omega t}\\,dt$", b: "$\\int_{-\\infty}^{\\infty}h(t)e^{-j\\omega t}\\,dt$", c: "$\\int_{-\\infty}^{\\infty}h(t)\\,dt$", d: "$\\int_{-\\infty}^{\\infty}h(t)\\cos(\\omega t)\\,dt$" }, ans: "b", exp: "$H(j\\omega) = \\mathcal{F}\\{h(t)\\}$." },
+      { id: 101, q: "An ideal low-pass filter has an impulse response that is:", opts: { a: "A rectangular function", b: "A sinc function", c: "An impulse", d: "A step function" }, ans: "b", exp: "Inverse CTFT of rectangular passband is $\\text{sinc}$." },
+      { id: 102, q: "Ideal filters are not physically realizable because:", opts: { a: "They have infinite gain", b: "Their impulse response is non-causal", c: "They are unstable", d: "They require infinite power" }, ans: "b", exp: "$\\text{sinc}(t)$ is non-zero for $t<0$." },
+      { id: 103, q: "If $x(t)\\leftrightarrow X(j\\omega)$, then $x(at)\\leftrightarrow$:", opts: { a: "$aX(ja\\omega)$", b: "$\\frac{1}{|a|}X(\\frac{j\\omega}{a})$", c: "$X(j\\omega/a)$", d: "$|a|X(ja\\omega)$" }, ans: "b", exp: "Time-scaling property." },
+      { id: 104, q: "For $x(t)=A\\cos(\\omega_0 t)$ through LTI system, steady-state output is:", opts: { a: "$A|H(j\\omega_0)|\\cos(\\omega_0 t)$", b: "$A|H(j\\omega_0)|\\cos(\\omega_0 t + \\angle H(j\\omega_0))$", c: "$A\\cos(\\omega_0 t + \\angle H(j\\omega_0))$", d: "$A|H(j\\omega_0)|\\sin(\\omega_0 t)$" }, ans: "b", exp: "Eigenfunction property of LTI systems." },
+      { id: 105, q: "The CTFT of $x(t)=e^{-3|t|}$ is:", opts: { a: "$\\frac{6}{9+\\omega^2}$", b: "$\\frac{3}{9+\\omega^2}$", c: "$\\frac{6}{9-\\omega^2}$", d: "$\\frac{1}{3+j\\omega}$" }, ans: "a", exp: "$\\frac{1}{3+j\\omega}+\\frac{1}{3-j\\omega} = \\frac{6}{9+\\omega^2}$." },
+      { id: 106, q: "The Fourier transform of $x(t)=\\text{rect}(t/\\tau)$ is:", opts: { a: "$\\tau\\,\\text{sinc}(\\frac{\\omega\\tau}{2\\pi})=\\tau\\frac{\\sin(\\omega\\tau/2)}{\\omega\\tau/2}$", b: "$\\frac{1}{\\tau}\\text{sinc}(\\frac{\\omega\\tau}{2\\pi})$", c: "$\\tau\\,\\text{sinc}(\\omega\\tau)$", d: "$\\text{rect}(\\omega/\\tau)$" }, ans: "a", exp: "Area of pulse is $\\tau$." },
+      { id: 107, q: "Parseval energy of $x(t)=e^{-at}u(t)$, $a>0$, is:", opts: { a: "$E=\\frac{1}{2a}$", b: "$E=\\frac{1}{a}$", c: "$E=\\frac{1}{a^2}$", d: "$E=\\frac{\\pi}{2a}$" }, ans: "a", exp: "$E = \\frac{1}{2a}$ in both domains." },
+      { id: 108, q: "For $\\dot{y}+2y=x$, $H(j\\omega)$ and steady-state response to $\\cos(2t)$:", opts: { a: "$H(j\\omega)=\\frac{1}{2+j\\omega},\\; y_{ss}(t)=\\frac{1}{2\\sqrt{2}}\\cos(2t-\\pi/4)$", b: "$H(j\\omega)=\\frac{1}{2-j\\omega},\\; y_{ss}(t)=\\frac{1}{2\\sqrt{2}}\\cos(2t+\\pi/4)$", c: "$H(j\\omega)=\\frac{2}{2+j\\omega},\\; y_{ss}(t)=\\frac{1}{\\sqrt{2}}\\cos(2t-\\pi/4)$", d: "$H(j\\omega)=\\frac{1}{2+j\\omega},\\; y_{ss}(t)=\\frac{1}{2\\sqrt{2}}\\sin(2t-\\pi/4)$" }, ans: "a", exp: "$|H(j2)|=1/\\sqrt{8}=1/(2\\sqrt{2})$, $\\angle H(j2)=-\\pi/4$." },
+      { id: 109, q: "Output FT for $h(t)=e^{-2t}u(t)$ and $x(t)=\\text{rect}(t)$:", opts: { a: "$Y(j\\omega)=\\frac{\\text{sinc}(\\omega/2\\pi)}{2+j\\omega}$", b: "$Y(j\\omega)=\\frac{\\text{sinc}(\\omega/2\\pi)}{2-j\\omega}$", c: "$Y(j\\omega)=\\text{sinc}(\\omega/2\\pi)(2+j\\omega)$", d: "$Y(j\\omega)=\\frac{1}{2+j\\omega}$" }, ans: "a", exp: "$Y(j\\omega)=X(j\\omega)H(j\\omega)$." },
+      { id: 110, q: "For $\\ddot{y}+3\\dot{y}+2y=x$, $H(j\\omega)$ is:", opts: { a: "$\\frac{1}{(2-\\omega^2)+3j\\omega}$", b: "$\\frac{1}{(2+\\omega^2)+3j\\omega}$", c: "$\\frac{1}{(2-\\omega^2)-3j\\omega}$", d: "$\\frac{3j\\omega}{(2-\\omega^2)+3j\\omega}$" }, ans: "a", exp: "$(j\\omega)^2+3(j\\omega)+2 = (2-\\omega^2)+j3\\omega$." },
+      { id: 111, q: "The Fourier transform of $x(t)=\\cos(\\omega_0 t)$ is:", opts: { a: "$\\pi[\\delta(\\omega-\\omega_0)+\\delta(\\omega+\\omega_0)]$", b: "$2\\pi[\\delta(\\omega-\\omega_0)+\\delta(\\omega+\\omega_0)]$", c: "$\\pi[\\delta(\\omega-\\omega_0)-\\delta(\\omega+\\omega_0)]$", d: "$\\frac{1}{2}[\\delta(\\omega-\\omega_0)+\\delta(\\omega+\\omega_0)]$" }, ans: "a", exp: "$\\mathcal{F}\\{\\cos(\\omega_0 t)\\}=\\pi[\\delta(\\omega-\\omega_0)+\\delta(\\omega+\\omega_0)]$." },
+      { id: 112, q: "The CTFT of $x(t)=e^{-2t}u(t-1)$ is:", opts: { a: "$\\frac{e^{-(2+j\\omega)}}{2+j\\omega}$", b: "$\\frac{e^{-(2-j\\omega)}}{2-j\\omega}$", c: "$\\frac{e^{-2}}{2+j\\omega}$", d: "$\\frac{e^{-j\\omega}}{2+j\\omega}$" }, ans: "a", exp: "$e^{-2}e^{-j\\omega}\\frac{1}{2+j\\omega}$." },
+      { id: 113, q: "The Fourier transform of $x(t)=\\text{rect}((t-2)/3)$ is:", opts: { a: "$3\\,\\text{sinc}(\\frac{3\\omega}{2\\pi})e^{-j2\\omega}$", b: "$3\\,\\text{sinc}(\\frac{3\\omega}{2\\pi})e^{j2\\omega}$", c: "$\\text{sinc}(\\frac{3\\omega}{2\\pi})e^{-j2\\omega}$", d: "$3\\,\\text{sinc}(\\frac{\\omega}{2\\pi})e^{-j2\\omega}$" }, ans: "a", exp: "Scaling by 3 + delay by 2." },
+      { id: 114, q: "Parseval energy of $x(t)=\\text{rect}(t/\\tau)$ is:", opts: { a: "$E=\\tau$", b: "$E=\\tau/2$", c: "$E=1/\\tau$", d: "$E=\\tau^2$" }, ans: "a", exp: "$\\int_{-\\tau/2}^{\\tau/2} 1^2\\,dt = \\tau$." },
+      { id: 115, q: "For $\\dddot{y}+2\\ddot{y}+3\\dot{y}+y=x$, $H(j\\omega)$ is:", opts: { a: "$\\frac{1}{(j\\omega)^3+2(j\\omega)^2+3(j\\omega)+1}$", b: "$\\frac{1}{(j\\omega)^3-2(j\\omega)^2+3(j\\omega)-1}$", c: "$\\frac{j\\omega}{(j\\omega)^3+2(j\\omega)^2+3(j\\omega)+1}$", d: "$\\frac{1}{3(j\\omega)+1}$" }, ans: "a", exp: "Replace $d/dt$ with $j\\omega$." },
+      { id: 116, q: "Energy of $x(t)=e^{-4t}u(t)$ is:", opts: { a: "$E=\\frac{1}{8}$", b: "$E=\\frac{1}{4}$", c: "$E=\\frac{1}{16}$", d: "$E=\\frac{\\pi}{8}$" }, ans: "a", exp: "$\\frac{1}{2a} = \\frac{1}{8}$." },
+      { id: 117, q: "Exponential Fourier series coefficients of square wave ($\\pm 1$):", opts: { a: "$X_k=\\frac{1}{jk\\pi}(1-(-1)^k)$; $0$ even, $\\frac{2}{jk\\pi}$ odd", b: "$X_k=\\frac{1}{k\\pi}(1-(-1)^k)$", c: "$X_k=\\frac{2}{jk\\pi}$ for all $k$", d: "$X_k=\\frac{1}{jk\\pi}$ for all $k$" }, ans: "a", exp: "Odd harmonics only with $\\frac{2}{jk\\pi}$." },
+      { id: 118, q: "Periodic pulse train with duty cycle $\\tau/T_0=0.25$ and amplitude $A$:", opts: { a: "$X_k = \\frac{A}{4}\\text{sinc}(\\frac{k}{4})$", b: "$X_k = A\\text{sinc}(\\frac{k}{4})$", c: "$X_k = \\frac{A}{4}\\text{sinc}(4k)$", d: "$X_k = \\frac{A}{2}\\text{sinc}(\\frac{k}{2})$" }, ans: "a", exp: "$X_k = A d\\,\\text{sinc}(kd)$ with $d=1/4$." },
+      { id: 119, q: "Impulse response of ideal BPF $[2,5]$ rad/s:", opts: { a: "$h_{BP}(t)=\\frac{1}{\\pi t}[\\sin(5t)-\\sin(2t)]$", b: "$h_{BP}(t)=\\frac{1}{\\pi t}[\\sin(5t)+\\sin(2t)]$", c: "$h_{BP}(t)=\\frac{1}{2\\pi t}[\\cos(5t)-\\cos(2t)]$", d: "$h_{BP}(t)=\\frac{5}{\\pi}\\text{sinc}(\\frac{5t}{\\pi})-\\frac{2}{\\pi}\\text{sinc}(\\frac{2t}{\\pi})$" }, ans: "a", exp: "Difference of two ideal LPFs." },
+      { id: 120, q: "By duality, FT of $x(t)=\\text{sinc}(t/\\pi)$ is:", opts: { a: "$X(j\\omega)=\\pi\\,\\text{rect}(\\omega/2)$", b: "$X(j\\omega)=\\text{rect}(\\omega/2)$", c: "$X(j\\omega)=2\\pi\\,\\text{rect}(\\omega)$", d: "$X(j\\omega)=\\pi\\,\\text{rect}(\\omega)$" }, ans: "a", exp: "Duality between rectangular and sinc pairs." },
+      { id: 121, q: "The DTFT of $x[n]$ is defined as:", opts: { a: "$X(\\omega)=\\sum_{n=-\\infty}^{\\infty}x[n]e^{j\\omega n}$", b: "$X(\\omega)=\\sum_{n=-\\infty}^{\\infty}x[n]e^{-j\\omega n}$", c: "$X(\\omega)=\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi}x[n]e^{-j\\omega n}\\,d\\omega$", d: "$X(\\omega)=\\sum_{n=0}^{\\infty}x[n]e^{-j\\omega n}$" }, ans: "b", exp: "Standard DTFT summation." },
+      { id: 122, q: "The inverse DTFT is given by:", opts: { a: "$x[n]=\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi}X(\\omega)e^{-j\\omega n}\\,d\\omega$", b: "$x[n]=\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi}X(\\omega)e^{j\\omega n}\\,d\\omega$", c: "$x[n]=\\int_{-\\pi}^{\\pi}X(\\omega)e^{j\\omega n}\\,d\\omega$", d: "$x[n]=\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi}X(\\omega)e^{j\\omega n}\\,d\\omega$" }, ans: "b", exp: "Synthesis equation over any $2\\pi$ interval." },
+      { id: 123, q: "The DTFT of $\\delta[n]$ is:", opts: { a: "$0$", b: "$1$", c: "$2\\pi\\delta(\\omega)$", d: "$e^{-j\\omega}$" }, ans: "b", exp: "$\\sum x[n]e^{-j\\omega n}=1$." },
+      { id: 124, q: "The DTFT of $h[n]=a^n u[n]$ exists for:", opts: { a: "$|a|>1$", b: "$a<1$", c: "$|a|=1$", d: "all $a$ (requires $|a|<1$)" }, ans: "b", exp: "For convergence on unit circle, $|a|<1$." },
+      { id: 125, q: "The DTFT is periodic with period:", opts: { a: "$\\pi$", b: "$2\\pi$", c: "$4\\pi$", d: "$\\pi/2$" }, ans: "b", exp: "$X(\\omega+2\\pi)=X(\\omega)$." },
+      { id: 126, q: "If $y[n]=x[n-n_0]$, then $Y(\\omega)$ equals:", opts: { a: "$X(\\omega)e^{j\\omega n_0}$", b: "$X(\\omega)e^{-j\\omega n_0}$", c: "$X(\\omega-n_0)$", d: "$X(\\omega)+n_0$" }, ans: "b", exp: "DTFT time-shift property." },
+      { id: 127, q: "The bilateral Z-transform is defined as:", opts: { a: "$H(z)=\\sum_{n=0}^{\\infty}h[n]z^{-n}$", b: "$H(z)=\\sum_{n=-\\infty}^{\\infty}h[n]z^{-n}$", c: "$H(z)=\\sum_{n=-\\infty}^{\\infty}h[n]z^n$", d: "$H(z)=\\sum_{n=0}^{\\infty}h[n]z^n$" }, ans: "b", exp: "Sum from $-\\infty$ to $+\\infty$." },
+      { id: 128, q: "The unilateral Z-transform is used when $h[n]$ is:", opts: { a: "anti-causal", b: "causal", c: "periodic", d: "even" }, ans: "b", exp: "Sum starts at $n=0$ for causal sequences." },
+      { id: 129, q: "A zero of $H(z)$ is a value of $z$ for which:", opts: { a: "$H(z)=0$", b: "$H(z)\\to\\infty$", c: "$H(z)=1$", d: "$H(z)$ diverges" }, ans: "a", exp: "Numerator roots give zeros." },
+      { id: 130, q: "In a pole-zero plot, poles and zeros are denoted respectively by:", opts: { a: "o and x", b: "x and o", c: "+ and -", d: "x and x" }, ans: "b", exp: "Poles: x, Zeros: o." },
+      { id: 131, q: "The unit circle in the z-plane is defined by:", opts: { a: "$|z|=0$", b: "$|z|=1$", c: "$|z|=\\infty$", d: "$\\text{Re}(z)=0$" }, ans: "b", exp: "$z = e^{j\\omega}$ has $|z|=1$." },
+      { id: 132, q: "The poles and zeros of $H(z)$ are collectively called:", opts: { a: "roots", b: "singularities", c: "residues", d: "coefficients" }, ans: "b", exp: "Singularities of the rational function." },
+      { id: 133, q: "DTFT of $h[n]=\\delta[n+1]+\\delta[n]+\\delta[n-1]$ is:", opts: { a: "$1+2\\cos\\omega$", b: "$2\\cos\\omega$", c: "$1+2\\sin\\omega$", d: "$3$" }, ans: "a", exp: "$e^{j\\omega}+1+e^{-j\\omega}=1+2\\cos\\omega$." },
+      { id: 134, q: "DTFT of $x[n]=1$ is:", opts: { a: "$1$", b: "$2\\pi\\sum_{k=-\\infty}^{\\infty}\\delta(\\omega-2\\pi k)$", c: "$\\delta(\\omega)$", d: "$2\\pi$" }, ans: "b", exp: "Periodic impulse train in $\\omega$." },
+      { id: 135, q: "If $y[n]=x[n]\\cos\\omega_0 n$, then $Y(\\omega)$ equals:", opts: { a: "$\\frac{1}{2}X(\\omega-\\omega_0)+\\frac{1}{2}X(\\omega+\\omega_0)$", b: "$X(\\omega-\\omega_0)+X(\\omega+\\omega_0)$", c: "$\\frac{1}{2}X(\\omega-\\omega_0)-\\frac{1}{2}X(\\omega+\\omega_0)$", d: "$X(\\omega)\\cos\\omega_0$" }, ans: "a", exp: "Modulation property." },
+      { id: 136, q: "If $y[n]=x[n]w[n]$, then $Y(\\omega)$ equals:", opts: { a: "$X(\\omega)W(\\omega)$", b: "$\\frac{1}{2\\pi}X(\\omega)*W(\\omega)$", c: "$X(\\omega)+W(\\omega)$", d: "$2\\pi X(\\omega)*W(\\omega)$" }, ans: "b", exp: "Periodic convolution in frequency with $1/(2\\pi)$." },
+      { id: 137, q: "Z-transform of $h[n]=a^n u[n]$ is:", opts: { a: "$\\frac{1}{1-az^{-1}},\\;|z|>|a|$", b: "$\\frac{1}{1-az^{-1}},\\;|z|<|a|$", c: "$\\frac{1}{1+az^{-1}},\\;|z|>|a|$", d: "$\\frac{z}{z+a},\\;|z|>|a|$" }, ans: "a", exp: "Right-sided sequence converges outside outermost pole." },
+      { id: 138, q: "ROC of $H(z)=\\frac{z}{z-a}$ for right-sided sequence is:", opts: { a: "$|z|<|a|$", b: "$|z|>|a|$", c: "$|z|=|a|$", d: "entire z-plane" }, ans: "b", exp: "Outside the pole at $z=a$." },
+      { id: 139, q: "DTFT of $\\cos\\omega_0 n$ consists of:", opts: { a: "single impulse at $\\omega_0$", b: "impulses at $\\pm\\omega_0$ (plus $2\\pi k$ repetitions)", c: "a constant", d: "a sinc function" }, ans: "b", exp: "Periodic impulses in frequency." },
+      { id: 140, q: "DTFT of $\\sin\\omega_0 n$ involves impulses weighted by:", opts: { a: "real constants", b: "$\\pm\\pi j$", c: "$2\\pi$", d: "$1$" }, ans: "b", exp: "$\\frac{1}{2j}[2\\pi\\delta(\\omega-\\omega_0)-2\\pi\\delta(\\omega+\\omega_0)]$." },
+      { id: 141, q: "DTFT of $x[n]=u[n]-u[n-4]$ is:", opts: { a: "$\\frac{1-e^{-j4\\omega}}{1-e^{-j\\omega}}$", b: "$\\frac{1-e^{j4\\omega}}{1-e^{j\\omega}}$", c: "$\\frac{1}{1-e^{-j\\omega}}$", d: "$4$" }, ans: "a", exp: "Finite geometric sum for $n=0,1,2,3$." },
+      { id: 142, q: "Inverse DTFT of $X(\\omega)=\\cos\\omega$ is:", opts: { a: "$\\frac{1}{2}\\delta[n-1]+\\frac{1}{2}\\delta[n+1]$", b: "$\\delta[n-1]+\\delta[n+1]$", c: "$\\frac{1}{2}\\delta[n]$", d: "$\\cos n$" }, ans: "a", exp: "$\\cos\\omega = \\frac{1}{2}e^{j\\omega}+\\frac{1}{2}e^{-j\\omega}$." },
+      { id: 143, q: "DTFT of $x[n]=2\\delta[n]+\\delta[n-1]$ is:", opts: { a: "$2+e^{-j\\omega}$", b: "$2+e^{j\\omega}$", c: "$2e^{-j\\omega}$", d: "$1+2e^{-j\\omega}$" }, ans: "a", exp: "Linearity + shift." },
+      { id: 144, q: "The DTFT of $x[n]=2^n u[n]$:", opts: { a: "exists and equals $\\frac{1}{1-2e^{-j\\omega}}$", b: "does not exist because $|2|>1$", c: "exists and equals $\\frac{1}{1+2e^{-j\\omega}}$", d: "exists only at $\\omega=0$" }, ans: "b", exp: "Pole at $z=2$ is outside the unit circle." },
+      { id: 145, q: "Poles and zeros of $H(z)=\\frac{z-2}{z^2-0.5z}$:", opts: { a: "zero at $z=2$; poles at $z=0$ and $z=0.5$", b: "zero at $z=0.5$; poles at $z=2$ and $z=0$", c: "zero at $z=2$; pole at $z=0.5$ only", d: "zero at $z=0$; poles at $z=2$ and $z=0.5$" }, ans: "a", exp: "$z(z-0.5)=0 \\Rightarrow z=0, 0.5$; numerator zero at $z=2$." },
+      { id: 146, q: "Z-transform and ROC of $h[n]=(1/3)^n u[n]$:", opts: { a: "$\\frac{z}{z-1/3},\\;|z|>1/3$", b: "$\\frac{z}{z-1/3},\\;|z|<1/3$", c: "$\\frac{z}{z+1/3},\\;|z|>1/3$", d: "$\\frac{1}{1-3z^{-1}},\\;|z|>3$" }, ans: "a", exp: "Causal exponential with pole at $1/3$." },
+      { id: 147, q: "For $H(z)=\\frac{z}{z-0.5}$, ROC and unit circle:", opts: { a: "$|z|>0.5$; unit circle is included", b: "$|z|<0.5$; unit circle is included", c: "$|z|>0.5$; unit circle is not included", d: "$|z|<0.5$; unit circle is not included" }, ans: "a", exp: "$1 > 0.5$, so $|z|=1$ lies inside ROC." },
+      { id: 148, q: "Given $H(z)=\\frac{1}{1-0.8z^{-1}}$, causal $h[n]$ is:", opts: { a: "$(0.8)^n u[n]$", b: "$(-0.8)^n u[n]$", c: "$(0.8)^n u[-n]$", d: "$\\delta[n]+0.8\\delta[n-1]$" }, ans: "a", exp: "Inverse Z-transform of $(1-az^{-1})^{-1}$." },
+      { id: 149, q: "DTFT of $x[n]=(0.5)^n \\cos(3n) u[n]$ is:", opts: { a: "$\\frac{1-0.5e^{-j\\omega}\\cos 3}{1-e^{-j\\omega}\\cos 3+0.25e^{-2j\\omega}}$", b: "$\\frac{1-0.5e^{-j\\omega}\\cos 3}{1-2(0.5)e^{-j\\omega}\\cos 3+0.25e^{-2j\\omega}}$", c: "$\\frac{0.5e^{-j\\omega}\\sin 3}{1-2(0.5)e^{-j\\omega}\\cos 3+0.25e^{-2j\\omega}}$", d: "$\\frac{1}{1-0.5e^{-j\\omega}}$" }, ans: "b", exp: "Damped cosine DTFT formula." },
+      { id: 150, q: "Modulation property on $x[n]=\\cos(4n)u[n]$ contains:", opts: { a: "impulses at $\\omega=\\pm 4$ (plus $2\\pi k$) and terms involving $U(\\omega\\mp 4)$", b: "a single impulse at $\\omega=0$", c: "no impulses at all", d: "only a constant" }, ans: "a", exp: "Frequency shift of $U(\\omega)$." },
+    ];
+
+    const PART_B_TF = [
+      { id: 1, q: "Discrete-time signals are denoted by $x[n]$ using square brackets.", ans: "T", exp: "True." },
+      { id: 2, q: "An odd signal satisfies $x(-t)=-x(t)$.", ans: "T", exp: "True." },
+      { id: 3, q: "The unit impulse $\\delta(t)$ has unit area.", ans: "T", exp: "True." },
+      { id: 4, q: "A signal can be both an energy signal and a power signal at the same time.", ans: "F", exp: "False: energy and power classifications are mutually exclusive." },
+      { id: 5, q: "The sifting property states that $\\int_{-\\infty}^{\\infty}x(t)\\delta(t-t_0)\\,dt=x(0)$.", ans: "F", exp: "False: it equals $x(t_0)$." },
+      { id: 6, q: "The average power of $A\\cos(\\omega_0 t + \\phi)$ is $A^2$.", ans: "F", exp: "False: it is $A^2/2$." },
+      { id: 7, q: "A static system has memory.", ans: "F", exp: "False: static = memoryless." },
+      { id: 8, q: "A causal system can depend on future inputs.", ans: "F", exp: "False: causal depends only on present and past." },
+      { id: 9, q: "A linear system satisfies the superposition principle.", ans: "T", exp: "True." },
+      { id: 10, q: "$y(t)=tx(t)$ is a time-invariant system.", ans: "F", exp: "False: time-variant." },
+      { id: 11, q: "$y(t)=tx(t)$ is a stable system.", ans: "F", exp: "False: BIBO unstable." },
+      { id: 12, q: "$y(t)=x^2(t)$ is an invertible system.", ans: "F", exp: "False: non-invertible." },
+      { id: 13, q: "A system can be causal but unstable.", ans: "T", exp: "True (e.g., $h[n]=2^n u[n]$)." },
+      { id: 14, q: "A system can be linear but time-variant.", ans: "T", exp: "True (e.g., $y(t)=tx(t)$)." },
+      { id: 15, q: "An LTI system is completely characterized by its impulse response.", ans: "T", exp: "True." },
+      { id: 16, q: "Convolution is commutative, so $x*h=h*x$.", ans: "T", exp: "True." },
+      { id: 17, q: "$x(t)*\\delta(t)=x(t)$.", ans: "T", exp: "True." },
+      { id: 18, q: "BIBO stability for a CT system requires $\\int_{-\\infty}^{\\infty}|h(t)|\\,dt<\\infty$.", ans: "T", exp: "True." },
+      { id: 19, q: "$x[n]*\\delta[n-n_0]=x[n+n_0]$.", ans: "F", exp: "False: it equals $x[n-n_0]$." },
+      { id: 20, q: "If $x$ has length $N_1$ and $h$ has length $N_2$, $y=x*h$ has length $N_1+N_2$.", ans: "F", exp: "False: length is $N_1+N_2-1$." },
+      { id: 21, q: "BIBO stability for a DT system requires $\\sum_{n=-\\infty}^{\\infty}|h[n]|<\\infty$.", ans: "T", exp: "True." },
+      { id: 22, q: "For causal sequences, $y[n]=\\sum_{k=0}^{n}x[k]h[n-k]$.", ans: "T", exp: "True." },
+      { id: 23, q: "The fundamental frequency is $f_0=1/T_0$.", ans: "T", exp: "True." },
+      { id: 24, q: "The DC component corresponds to $k=0$.", ans: "T", exp: "True." },
+      { id: 25, q: "Convolution in time corresponds to multiplication in frequency.", ans: "T", exp: "True." },
+      { id: 26, q: "For a real signal, $|X_k|=|X_{-k}|$.", ans: "T", exp: "True." },
+      { id: 27, q: "A square wave with half-wave symmetry contains only even harmonics.", ans: "F", exp: "False: only odd harmonics." },
+      { id: 28, q: "Differentiation in time corresponds to multiplication by $j\\omega$ in frequency.", ans: "T", exp: "True." },
+      { id: 29, q: "Complex exponentials are eigenfunctions of LTI systems.", ans: "T", exp: "True." },
+      { id: 30, q: "A wider rectangular pulse in time produces a wider spectrum in frequency.", ans: "F", exp: "False: narrower spectrum (reciprocal width)." },
+      { id: 31, q: "The DTFT of a discrete-time signal is always periodic with period $2\\pi$.", ans: "T", exp: "True." },
+      { id: 32, q: "The DTFT of $\\delta[n]$ is a constant equal to 1 for all $\\omega$.", ans: "T", exp: "True." },
+      { id: 33, q: "Time shifting a sequence by $n_0$ multiplies its DTFT by $e^{-j\\omega n_0}$.", ans: "T", exp: "True." },
+      { id: 34, q: "Convolution in time corresponds to multiplication in frequency for the DTFT.", ans: "T", exp: "True." },
+      { id: 35, q: "Absolute summability is a necessary and sufficient condition for DTFT existence.", ans: "F", exp: "False: sufficient (finite-energy signals also have DTFT in $L^2$)." },
+      { id: 36, q: "The DTFT of $a^n u[n]$ exists for $|a|>1$.", ans: "F", exp: "False: requires $|a|<1$." },
+      { id: 37, q: "Multiplication in time corresponds to multiplication in frequency for the DTFT.", ans: "F", exp: "False: periodic convolution in frequency." },
+      { id: 38, q: "The Z-transform of $a^n u[n]$ is $\\frac{z}{z-a}$ with ROC $|z|>|a|$.", ans: "T", exp: "True." },
+      { id: 39, q: "The Z-transform $H(z)=\\frac{1}{1-az^{-1}}$ can be written as $\\frac{z}{z-a}$.", ans: "T", exp: "True." },
+      { id: 40, q: "Inverse DTFT of $4\\cos 2\\omega + 2\\cos 4\\omega$ is $2\\delta[n+2]+\\delta[n+4]+2\\delta[n-2]+\\delta[n-4]$.", ans: "T", exp: "True." },
+    ];
+
+    const PART_C_WRITTEN = [
+      {
+        id: 1,
+        title: "Question 1 [15 Marks]",
+        a: "Find the DTFT of $h[n]=a^n u[n]$ and determine the range of $a$ for which the DTFT exists. Also find the inverse DTFT of $X(\\omega)=4\\cos 2\\omega+2\\cos 4\\omega$. (7.5 Marks)",
+        b: "Define the bilateral and unilateral Z-transforms. Find the Z-transform of $h[n]=a^n u[n]$ and its region of convergence (ROC). (7.5 Marks)",
+        sol: "(a) $H(\\omega)=\\frac{1}{1-ae^{-j\\omega}}$ for $|a|<1$. IDTFT: $x[n]=2\\delta[n-2]+2\\delta[n+2]+\\delta[n-4]+\\delta[n+4]$. (b) Bilateral: $\\sum_{n=-\\infty}^{\\infty}h[n]z^{-n}$; Unilateral: $\\sum_{n=0}^{\\infty}h[n]z^{-n}$. $H(z)=\\frac{z}{z-a}$, ROC: $|z|>|a|$."
+      },
+      {
+        id: 2,
+        title: "Question 2 [15 Marks]",
+        a: "Define zeros, poles, and the region of convergence (ROC). Find the pole-zero plot of $h[n]=a^n u[n]$ for $a=1/2$. Sketch the ROC and state whether the unit circle is included. (7.5 Marks)",
+        b: "Explain the relationship between the DTFT and the Z-transform. Also find the DTFT of a centered symmetric pulse of odd length $N$. Evaluate $H_N(\\omega)$ at $\\omega=0$ and state its periodicity. (7.5 Marks)",
+        sol: "(a) Pole at $z=0.5$, zero at $z=0$, ROC $|z|>0.5$ (includes unit circle). (b) DTFT is $H(z)|_{z=e^{j\\omega}}$. $H_N(\\omega)=\\frac{\\sin(N\\omega/2)}{\\sin(\\omega/2)}$, $H_N(0)=N$, periodic with $2\\pi$."
+      },
+      {
+        id: 3,
+        title: "Question 3 [15 Marks]",
+        a: "Find the DTFT of $x[n]=1$ and state the DTFTs of $a^n\\cos(\\omega_0 n)u[n]$ and $a^n\\sin(\\omega_0 n)u[n]$ for $|a|<1$. (7.5 Marks)",
+        b: "Find the Z-transform and ROC of $h[n]=(1/3)^n u[n]$ and $h[n]=(-1/2)^n u[n]$. Also find the poles and zeros of $H(z)=\\frac{z-2}{z^2-0.5z}$. (7.5 Marks)",
+        sol: "(a) $\\mathcal{F}\\{1\\}=2\\pi\\sum_{k=-\\infty}^{\\infty}\\delta(\\omega-2\\pi k)$. (b) $(1/3)^n u[n]: \\frac{z}{z-1/3}, |z|>1/3$; $(-1/2)^n u[n]: \\frac{z}{z+1/2}, |z|>1/2$. Poles: $0, 0.5$; Zero: $2$."
+      },
+      {
+        id: 4,
+        title: "Question 4 [15 Marks]",
+        a: "Sketch the ROC of $H(z)=\\frac{z}{z-0.5}$ and state whether the unit circle is included. Also find the Z-transform of $h[n]=\\delta[n]+2\\delta[n-1]$. (7.5 Marks)",
+        b: "Given $H(z)=\\frac{1}{1-0.8z^{-1}}$, find $h[n]$ assuming causality. Also find the DTFT of $x[n]=a^n\\cos(3n)u[n]$ for $a=0.5$. (7.5 Marks)",
+        sol: "(a) ROC $|z|>0.5$ (includes unit circle); $H(z)=1+2z^{-1}$. (b) $h[n]=(0.8)^n u[n]$; $X(\\omega)=\\frac{1-0.5e^{-j\\omega}\\cos 3}{1-e^{-j\\omega}\\cos 3+0.25e^{-2j\\omega}}$."
+      }
+    ];
+
+    // Normalized master pool of 190 questions
+    const ALL_AB = [
+      ...PART_A_MCQ.map(x => ({ ...x, part: "A", key: `A-${x.id}` })),
+      ...PART_B_TF.map(x => ({ ...x, part: "B", key: `B-${x.id}` })),
+    ];
+
+    // Section definitions matching the user's exact specification
+    const SECTIONS = [
+      { id: "sec_a1", title: "Part A — Signals & Basic Operations", countLabel: "25 سؤال", keys: PART_A_MCQ.slice(0, 25).map(x => `A-${x.id}`) },
+      { id: "sec_a2", title: "Part A — Systems & Properties", countLabel: "35 سؤال", keys: PART_A_MCQ.slice(25, 60).map(x => `A-${x.id}`) },
+      { id: "sec_a3", title: "Part A — LTI Systems & Convolution", countLabel: "30 سؤال", keys: PART_A_MCQ.slice(60, 90).map(x => `A-${x.id}`) },
+      { id: "sec_a4", title: "Part A — Fourier Series & CTFT", countLabel: "30 سؤال", keys: PART_A_MCQ.slice(90, 120).map(x => `A-${x.id}`) },
+      { id: "sec_a5", title: "Part A — DTFT & Z-Transform", countLabel: "30 سؤال", keys: PART_A_MCQ.slice(120, 150).map(x => `A-${x.id}`) },
+      { id: "sec_b", title: "Part B — صح وغلط (True / False)", countLabel: "40 سؤال", keys: PART_B_TF.map(x => `B-${x.id}`) },
+      { id: "sec_c", title: "Part C — الأسئلة المقالية (Written Questions)", countLabel: "4 أسئلة", isWritten: true },
+    ];
+
+    // Build 6 balanced mixed sets covering the entire syllabus (round-robin)
+    function buildMixedSets() {
+      const sets = Array.from({ length: 6 }, (_, i) => ({
+        id: `mix_${i + 1}`,
+        title: `المجموعة ${i + 1} (من المنهج كله)`,
+        keys: [],
+      }));
+      ALL_AB.forEach((item, idx) => {
+        sets[idx % 6].keys.push(item.key);
+      });
+      return sets;
+    }
+    const MIXED_SETS = buildMixedSets();
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "ece131_glass_portal_v1";
+    const BY_KEY = new Map(ALL_AB.map(x => [x.key, x]));
+
+    const state = {
+      // Per-session progress: { [sessionId]: { index: number, answers: { [key]: opt } } }
+      sessions: {},
+      currentSessionId: null,
+      currentTitle: "",
+      currentKeys: [],
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.sessions === "object") {
+            state.sessions = parsed.sessions;
+          }
+        }
+      } catch (e) {
+        console.warn("Failed to load progress:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessions: state.sessions }));
+      } catch (e) {
+        console.warn("Failed to save progress:", e);
+      }
+    }
+
+    function getSession(id) {
+      if (!state.sessions[id]) {
+        state.sessions[id] = { index: 0, answers: {} };
+      }
+      return state.sessions[id];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function typesetMath(el) {
+      if (typeof renderMathInElement === "function") {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false },
+            ],
+            throwOnError: false,
+          });
+        } catch (e) {
+          // ignore
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. VIEW SWITCHING & RENDERERS
+    // =========================================================================
+    function showView(viewId) {
+      ["homeView", "setsView", "quizView", "writtenView"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderHomeSections() {
+      const list = document.getElementById("sectionList");
+      list.innerHTML = "";
+      SECTIONS.forEach(sec => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "glass-card glass-card-btn";
+        let progressText = sec.countLabel;
+        if (!sec.isWritten) {
+          const s = state.sessions[sec.id];
+          const done = s ? Object.keys(s.answers).length : 0;
+          if (done > 0) {
+            progressText = `${sec.countLabel} • تم حل ${done}/${sec.keys.length}`;
+          }
+        }
+        btn.innerHTML = `
+          <div class="text-base font-extrabold text-white sm:text-lg">${sec.title}</div>
+          <div class="mt-1 text-xs font-medium text-white/75 sm:text-sm">${progressText}</div>
+        `;
+        btn.addEventListener("click", () => {
+          if (sec.isWritten) {
+            renderWritten();
+            showView("writtenView");
+          } else {
+            startQuiz(sec.id, sec.title, sec.keys);
+          }
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function renderSets() {
+      const grid = document.getElementById("setsGrid");
+      grid.innerHTML = "";
+      MIXED_SETS.forEach(set => {
+        const s = getSession(set.id);
+        const total = set.keys.length;
+        const done = Object.keys(s.answers).length;
+        let correct = 0;
+        for (const k of set.keys) {
+          if (s.answers[k] && s.answers[k] === BY_KEY.get(k).ans) correct++;
+        }
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "glass-card glass-card-btn";
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-base font-extrabold text-white">${set.title}</span>
+            <span class="rounded-lg bg-white/15 px-2.5 py-0.5 text-xs font-bold">${total} سؤال</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-xs text-white/80">
+            <span>تم الحل: ${done} / ${total} (${pct}%)</span>
+            <span>صح: ${correct}</span>
+          </div>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+            <div class="h-full rounded-full bg-teal-300 transition-all" style="width:${pct}%"></div>
+          </div>
+        `;
+        btn.addEventListener("click", () => startQuiz(set.id, set.title, set.keys));
+        grid.appendChild(btn);
+      });
+    }
+
+    function startQuiz(sessionId, title, keys) {
+      state.currentSessionId = sessionId;
+      state.currentTitle = title;
+      state.currentKeys = keys;
+      const s = getSession(sessionId);
+      if (s.index >= keys.length) s.index = 0;
+      renderQuizQuestion();
+      showView("quizView");
+    }
+
+    function renderQuizQuestion() {
+      const s = getSession(state.currentSessionId);
+      const keys = state.currentKeys;
+      const total = keys.length;
+      const key = keys[s.index];
+      const item = BY_KEY.get(key);
+      const chosen = s.answers[key];
+      const isAnswered = chosen !== undefined;
+      const isCorrect = isAnswered && chosen === item.ans;
+
+      // Update Header
+      document.getElementById("quizTitle").textContent = state.currentTitle;
+      document.getElementById("quizCounter").textContent = `${s.index + 1} / ${total}`;
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      for (const k of keys) {
+        if (s.answers[k] !== undefined) {
+          if (s.answers[k] === BY_KEY.get(k).ans) correctCount++;
+          else wrongCount++;
+        }
+      }
+      document.getElementById("quizScore").textContent = `صح: ${correctCount} | غلط: ${wrongCount}`;
+
+      const pct = total > 0 ? Math.round(((s.index + 1) / total) * 100) : 0;
+      document.getElementById("quizProgressBar").style.width = `${pct}%`;
+
+      // Question Card
+      document.getElementById("qBadge").textContent = `Part ${item.part} #${item.id}`;
+      const statusBadge = document.getElementById("qStatusBadge");
+      if (isAnswered) {
+        statusBadge.classList.remove("hidden");
+        if (isCorrect) {
+          statusBadge.className = "rounded-full bg-emerald-400/25 border border-emerald-300/40 px-3 py-1 text-xs font-extrabold text-emerald-100";
+          statusBadge.textContent = "إجابة صحيحة ✓";
+        } else {
+          statusBadge.className = "rounded-full bg-rose-400/25 border border-rose-300/40 px-3 py-1 text-xs font-extrabold text-rose-100";
+          statusBadge.textContent = "إجابة خاطئة ✗";
+        }
+      } else {
+        statusBadge.classList.add("hidden");
+      }
+
+      const qText = document.getElementById("qText");
+      qText.innerHTML = item.q;
+
+      // Options
+      const optsContainer = document.getElementById("qOptions");
+      optsContainer.innerHTML = "";
+      const optKeys = item.part === "A" ? ["a", "b", "c", "d"] : ["T", "F"];
+
+      optKeys.forEach(ok => {
+        const label = item.part === "A" ? item.opts[ok] : (ok === "T" ? "True (صح)" : "False (غلط)");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-glass flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-medium text-white sm:text-base";
+
+        if (isAnswered) {
+          if (ok === item.ans) btn.classList.add("opt-correct");
+          else if (ok === chosen && ok !== item.ans) btn.classList.add("opt-wrong");
+        }
+
+        btn.innerHTML = `
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/30 bg-white/10 text-xs font-extrabold uppercase">${ok}</span>
+          <span class="math-ltr flex-1">${label}</span>
+        `;
+        btn.addEventListener("click", () => {
+          s.answers[key] = ok;
+          saveState();
+          renderQuizQuestion();
+        });
+        optsContainer.appendChild(btn);
+      });
+
+      // Feedback Box
+      const fb = document.getElementById("qFeedback");
+      if (isAnswered) {
+        fb.classList.remove("hidden");
+        if (isCorrect) {
+          fb.className = "mt-5 rounded-xl border border-emerald-300/40 bg-emerald-500/20 p-4 text-sm leading-relaxed text-emerald-50";
+        } else {
+          fb.className = "mt-5 rounded-xl border border-rose-300/40 bg-rose-500/20 p-4 text-sm leading-relaxed text-rose-50";
+        }
+        fb.innerHTML = `<div class="font-extrabold mb-1">الإجابة الصحيحة: ${item.ans.toUpperCase()}</div><div class="math-ltr text-white/95">${item.exp}</div>`;
+      } else {
+        fb.classList.add("hidden");
+      }
+
+      // Nav Buttons
+      document.getElementById("btnPrev").disabled = s.index === 0;
+      document.getElementById("btnNext").disabled = s.index >= total - 1;
+
+      typesetMath(document.getElementById("quizView"));
+    }
+
+    function renderWritten() {
+      const container = document.getElementById("writtenContainer");
+      container.innerHTML = "";
+      PART_C_WRITTEN.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "glass-card p-5";
+        card.innerHTML = `
+          <div class="mb-3 flex items-center justify-between">
+            <span class="rounded-lg bg-teal-400/25 border border-teal-300/40 px-3 py-1 text-xs font-extrabold text-teal-100">${item.title}</span>
+          </div>
+          <div class="math-ltr space-y-2 text-sm leading-relaxed text-white/95">
+            <p><strong>(a)</strong> ${item.a}</p>
+            <p><strong>(b)</strong> ${item.b}</p>
+          </div>
+          <details class="mt-4 rounded-xl border border-white/20 bg-white/10 p-3.5">
+            <summary class="cursor-pointer text-xs font-extrabold text-teal-200">عرض الحل المختصر</summary>
+            <p class="math-ltr mt-2 text-xs leading-relaxed text-white/90 sm:text-sm">${item.sol}</p>
+          </details>
+        `;
+        container.appendChild(card);
+      });
+      typesetMath(container);
+    }
+
+    // =========================================================================
+    // 4. EVENT LISTENERS
+    // =========================================================================
+    document.getElementById("btnStartAll").addEventListener("click", () => {
+      startQuiz("all_190", "اختبار شامل — كل الأسئلة (190 سؤال)", ALL_AB.map(x => x.key));
+    });
+
+    document.getElementById("btnOpenSets").addEventListener("click", () => {
+      renderSets();
+      showView("setsView");
+    });
+
+    document.getElementById("btnBackFromSets").addEventListener("click", () => {
+      renderHomeSections();
+      showView("homeView");
+    });
+
+    document.getElementById("btnBackFromQuiz").addEventListener("click", () => {
+      renderHomeSections();
+      showView("homeView");
+    });
+
+    document.getElementById("btnBackFromWritten").addEventListener("click", () => {
+      showView("homeView");
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      const s = getSession(state.currentSessionId);
+      if (s.index > 0) {
+        s.index--;
+        saveState();
+        renderQuizQuestion();
+      }
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      const s = getSession(state.currentSessionId);
+      if (s.index < state.currentKeys.length - 1) {
+        s.index++;
+        saveState();
+        renderQuizQuestion();
+      }
+    });
+
+    document.getElementById("btnResetSession").addEventListener("click", () => {
+      state.sessions[state.currentSessionId] = { index: 0, answers: {} };
+      saveState();
+      renderQuizQuestion();
+      showToast("تم إعادة بدء هذا القسم وحذف إجاباته.");
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderHomeSections();
+    });
+  </script>
+</body>
+</html>
